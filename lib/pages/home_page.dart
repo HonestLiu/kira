@@ -320,102 +320,58 @@ class _HomePageState extends ConsumerState<HomePage>
               ),
             )
           : null;
-      // 宽屏：推荐（左）与排行榜（右）并排，避免纵向叠加留大片空白。
-      final twoPane =
-          screenWidth >= 720 &&
-          home.recommendations.isNotEmpty &&
-          _rankingPreview.isNotEmpty;
-      if (twoPane) {
-        slivers.add(
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            sliver: SliverLayoutBuilder(
-              builder: (context, constraints) {
-                final halfWidth =
-                    (constraints.crossAxisExtent - _mangaHomeCardSpacing) / 2;
-                return SliverToBoxAdapter(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // 宽屏下 banner 与推荐同栏同宽（半栏 16:9），不再整行居中。
-                            if (bannerCarousel != null) ...[
-                              _PaneScope(
-                                width: halfWidth,
-                                child: bannerCarousel,
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                            _SectionHeader(
-                              title: AppLocalizations.of(context)!.hotRecommend,
-                              icon: Icons.auto_awesome,
-                              onMore: () =>
-                                  context.pushNamed(AppRoutes.recommend),
-                            ),
-                            const SizedBox(height: 6),
-                            _PaneScope(
-                              width: halfWidth,
-                              child: _MangaHorizontalList(
-                                items: home.recommendations,
-                                onTap: _openComic,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: _mangaHomeCardSpacing),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _SectionHeader(
-                              title: AppLocalizations.of(context)!.comicRanking,
-                              icon: Icons.leaderboard,
-                              onMore: () =>
-                                  context.pushNamed(AppRoutes.ranking),
-                            ),
-                            const SizedBox(height: 6),
-                            _PaneScope(
-                              width: halfWidth,
-                              child: _RankingPaneGrid(
-                                items: _rankingPreview,
-                                onTap: _openComic,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-        );
-      } else if (home.recommendations.isNotEmpty) {
-        if (!twoPane && bannerCarousel != null) {
-          slivers.add(SliverToBoxAdapter(child: bannerCarousel));
-        }
-        slivers.add(
-          _MangaSection(
-            title: AppLocalizations.of(context)!.hotRecommend,
-            icon: Icons.auto_awesome,
-            hp: hp,
-            onMore: () => context.pushNamed(AppRoutes.recommend),
-            child: _MangaHorizontalList(
-              items: home.recommendations,
-              onTap: _openComic,
-            ),
-          ),
-        );
-      }
-      if (!twoPane && bannerCarousel != null && home.recommendations.isEmpty) {
+      // 手机保留横幅 + 横滑推荐；平板/宽窗口把推荐和排行榜都铺成
+      // 响应式网格。此前半栏横滑列表一次只露出约 3 张卡，且左栏高度
+      // 不随右侧排行榜增长，会留下大片空白。
+      final wideGrid =
+          ScreenLayout.contentWidth(screenWidth) >= ScreenLayout.wideBreakpoint;
+      if (bannerCarousel != null) {
         slivers.add(SliverToBoxAdapter(child: bannerCarousel));
       }
-      if (!twoPane && _rankingPreview.isNotEmpty) {
+      if (home.recommendations.isNotEmpty) {
+        if (wideGrid) {
+          slivers.add(
+            _SectionTitle(
+              title: AppLocalizations.of(context)!.hotRecommend,
+              icon: Icons.auto_awesome,
+              hp: hp,
+              onMore: () => context.pushNamed(AppRoutes.recommend),
+            ),
+          );
+          slivers.add(
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: hp),
+              sliver: SliverLayoutBuilder(
+                builder: (context, constraints) => SliverToBoxAdapter(
+                  child: _MangaPreviewGrid(
+                    items: home.recommendations,
+                    onTap: _openComic,
+                  ),
+                ),
+              ),
+            ),
+          );
+        } else {
+          slivers.add(
+            _MangaSection(
+              title: AppLocalizations.of(context)!.hotRecommend,
+              icon: Icons.auto_awesome,
+              hp: hp,
+              onMore: () => context.pushNamed(AppRoutes.recommend),
+              child: _MangaHorizontalList(
+                items: home.recommendations,
+                onTap: _openComic,
+              ),
+            ),
+          );
+        }
+      }
+      if (_rankingPreview.isNotEmpty) {
+        if (wideGrid) {
+          slivers.add(
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+          );
+        }
         slivers.add(
           _SectionTitle(
             title: AppLocalizations.of(context)!.comicRanking,
@@ -429,28 +385,10 @@ class _HomePageState extends ConsumerState<HomePage>
             padding: const EdgeInsets.symmetric(horizontal: hp),
             sliver: SliverLayoutBuilder(
               builder: (context, constraints) {
-                final cardExtent = _mangaHomeCardMaxExtent(
-                  constraints.crossAxisExtent,
-                );
-                return SliverGrid(
-                  delegate: SliverChildBuilderDelegate((_, i) {
-                    final comic = _rankingPreview[i];
-                    final heroTagBase = ComicHeroTags.base(
-                      scope: 'home-ranking',
-                      pathWord: comic.pathWord,
-                      index: i,
-                    );
-                    return ComicCard(
-                      comic: comic,
-                      heroTagBase: heroTagBase,
-                      onTap: () => _openComic(comic, heroTagBase),
-                    );
-                  }, childCount: _rankingPreview.length),
-                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: cardExtent,
-                    childAspectRatio: _mangaHomeCardAspectRatio,
-                    mainAxisSpacing: _mangaHomeCardSpacing,
-                    crossAxisSpacing: _mangaHomeCardSpacing,
+                return SliverToBoxAdapter(
+                  child: _MangaPreviewGrid(
+                    items: _rankingPreview,
+                    onTap: _openComic,
                   ),
                 );
               },

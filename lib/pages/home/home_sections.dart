@@ -2,39 +2,13 @@ part of '../home_page.dart';
 
 // ── Section & Card ──
 
-/// 宽屏双栏里的分区标题行（无水平 padding，由外层统一控制）。
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final VoidCallback? onMore;
-
-  const _SectionHeader({required this.title, required this.icon, this.onMore});
-
-  @override
-  Widget build(BuildContext context) {
-    return SectionHeader(title: title, icon: icon, onMore: onMore);
-  }
-}
-
-/// 双栏内给横滑列表/网格一个已知宽度，使其卡片尺寸按半栏宽计算。
-class _PaneScope extends StatelessWidget {
-  final double width;
-  final Widget child;
-
-  const _PaneScope({required this.width, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(width: width, child: child);
-  }
-}
-
-/// 双栏里的排行榜网格：按半栏宽自适应列数、卡片尺寸与大屏规则一致。
-class _RankingPaneGrid extends StatelessWidget {
+/// 首页推荐 / 排行榜的非滚动网格：按可用宽度计算列数，
+/// 高度随行数增长，作为 sliver 嵌入外层 CustomScrollView。
+class _MangaPreviewGrid extends StatelessWidget {
   final List<Comic> items;
   final void Function(Comic, String) onTap;
 
-  const _RankingPaneGrid({required this.items, required this.onTap});
+  const _MangaPreviewGrid({required this.items, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

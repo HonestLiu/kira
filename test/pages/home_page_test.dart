@@ -28,6 +28,18 @@ class _HomeRepository extends MangaHomeRepository {
   Future<CopyMangaHomeData> loadB() async => data;
 }
 
+class _HotHomeRepository extends MangaHomeRepository {
+  _HotHomeRepository(this.data);
+
+  final MangaHomeData data;
+
+  @override
+  Future<MangaHomeData> loadAFromCache() async => data;
+
+  @override
+  Future<MangaHomeData> loadA() async => data;
+}
+
 class _ControlledHomeRepository extends MangaHomeRepository {
   CopyMangaHomeData? cached;
   CopyMangaHomeData data = const CopyMangaHomeData(home: CopyMangaHome());
@@ -61,8 +73,9 @@ void main() {
     WidgetTester tester, {
     double textScale = 1,
     MangaHomeRepository? repository,
+    Size size = const Size(375, 800),
   }) async {
-    tester.view.physicalSize = const Size(375, 800);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -243,6 +256,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('list:recommendations'), findsOneWidget);
     expect(UserManager().isCopyHomeSectionCollapsed('copy-rec'), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('iPad 宽屏热门推荐使用网格，首行展示更多作品', (tester) async {
+    await UserManager().setMangaHomeSource('hot');
+    addTearDown(() => UserManager().setMangaHomeSource('copy'));
+    final recommendations = List.generate(
+      12,
+      (i) => Comic(name: '推荐$i', pathWord: 'rec-$i', cover: ''),
+    );
+    final repository = _HotHomeRepository(
+      MangaHomeData(
+        home: MangaHome(recommendations: recommendations),
+        ranking: const [],
+      ),
+    );
+
+    await mount(tester, size: const Size(1024, 768), repository: repository);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('热门推荐'), findsOneWidget);
+    // 旧实现把推荐限制在半栏横向 ListView 中，第六张不会出现在首行。
+    expect(find.text('推荐5'), findsOneWidget);
+    final first = tester.getRect(find.text('推荐0'));
+    final sixth = tester.getRect(find.text('推荐5'));
+    expect((first.top - sixth.top).abs(), lessThan(1));
+    expect(sixth.left, greaterThan(first.left));
     expect(tester.takeException(), isNull);
   });
 }
