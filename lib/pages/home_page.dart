@@ -320,9 +320,8 @@ class _HomePageState extends ConsumerState<HomePage>
               ),
             )
           : null;
-      // 手机保留横幅 + 横滑推荐；平板/宽窗口把推荐和排行榜都铺成
-      // 响应式网格。此前半栏横滑列表一次只露出约 3 张卡，且左栏高度
-      // 不随右侧排行榜增长，会留下大片空白。
+      // 手机保留横幅 + 横滑推荐；平板/宽窗口把推荐铺成横向信息卡，
+      // 排行榜使用封面网格，避免少量推荐在半栏里留下大片空白。
       final wideGrid =
           ScreenLayout.contentWidth(screenWidth) >= ScreenLayout.wideBreakpoint;
       if (bannerCarousel != null) {
@@ -341,12 +340,10 @@ class _HomePageState extends ConsumerState<HomePage>
           slivers.add(
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: hp),
-              sliver: SliverLayoutBuilder(
-                builder: (context, constraints) => SliverToBoxAdapter(
-                  child: _MangaPreviewGrid(
-                    items: home.recommendations,
-                    onTap: _openComic,
-                  ),
+              sliver: SliverToBoxAdapter(
+                child: _MangaRecommendationGrid(
+                  items: home.recommendations,
+                  onTap: _openComic,
                 ),
               ),
             ),
@@ -383,15 +380,11 @@ class _HomePageState extends ConsumerState<HomePage>
         slivers.add(
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: hp),
-            sliver: SliverLayoutBuilder(
-              builder: (context, constraints) {
-                return SliverToBoxAdapter(
-                  child: _MangaPreviewGrid(
-                    items: _rankingPreview,
-                    onTap: _openComic,
-                  ),
-                );
-              },
+            sliver: SliverToBoxAdapter(
+              child: _MangaPreviewGrid(
+                items: _rankingPreview,
+                onTap: _openComic,
+              ),
             ),
           ),
         );

@@ -259,12 +259,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('iPad 宽屏热门推荐使用网格，首行展示更多作品', (tester) async {
+  testWidgets('iPad 宽屏少量推荐使用等高横向信息卡，不拉成巨型封面', (tester) async {
     await UserManager().setMangaHomeSource('hot');
     addTearDown(() => UserManager().setMangaHomeSource('copy'));
     final recommendations = List.generate(
-      12,
-      (i) => Comic(name: '推荐$i', pathWord: 'rec-$i', cover: ''),
+      3,
+      (i) => Comic(
+        name: '推荐$i',
+        pathWord: 'rec-$i',
+        cover: '',
+        brief: '这是一段推荐作品简介',
+        authors: [Author(name: '作者', pathWord: 'author')],
+      ),
     );
     final repository = _HotHomeRepository(
       MangaHomeData(
@@ -279,12 +285,34 @@ void main() {
     await tester.pump();
 
     expect(find.text('热门推荐'), findsOneWidget);
-    // 旧实现把推荐限制在半栏横向 ListView 中，第六张不会出现在首行。
-    expect(find.text('推荐5'), findsOneWidget);
-    final first = tester.getRect(find.text('推荐0'));
-    final sixth = tester.getRect(find.text('推荐5'));
-    expect((first.top - sixth.top).abs(), lessThan(1));
-    expect(sixth.left, greaterThan(first.left));
+    final cards = [
+      for (var i = 0; i < 3; i++)
+        find.byKey(ValueKey('home-recommendation-card-$i')),
+    ];
+    for (final card in cards) {
+      expect(card, findsOneWidget);
+      expect(tester.getSize(card).height, 156);
+    }
+    final first = tester.getRect(cards[0]);
+    final second = tester.getRect(cards[1]);
+    final third = tester.getRect(cards[2]);
+    expect((first.top - second.top).abs(), lessThan(1));
+    expect((first.top - third.top).abs(), lessThan(1));
+    expect(second.left, greaterThan(first.left));
+    expect(third.left, greaterThan(second.left));
+    expect(tester.takeException(), isNull);
+
+    // 大字号下隐藏简介与作者行，卡片高度随文字缩放，不发生纵向溢出。
+    await mount(
+      tester,
+      size: const Size(1024, 768),
+      repository: repository,
+      textScale: 2,
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(tester.getSize(cards[0]).height, 216);
     expect(tester.takeException(), isNull);
   });
 }
