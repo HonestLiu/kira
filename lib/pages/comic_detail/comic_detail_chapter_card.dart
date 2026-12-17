@@ -9,10 +9,18 @@ double chapterTileExtent(double textScale) {
   return extent > 52 ? extent : 52;
 }
 
-/// 详情页是否启用横屏左右分栏：宽 > 高（横屏/宽窗口）且宽度 ≥640。
-/// 竖屏（包括平板竖持）维持单列滚动布局。
-bool comicDetailUsesTwoPane(Size size) =>
-    size.width > size.height && size.width >= 640;
+/// 详情页是否启用左右分栏。
+///
+/// - 横屏手机/窗口：宽 > 高且宽度 ≥640；
+/// - 平板竖屏：高 > 宽且宽度 ≥720（iPad mini 及以上），信息栏与章节目录
+///   并排，避免大屏竖持仍把目录拉成稀疏的长列表。
+///
+/// 窄分屏与手机竖屏维持单列滚动布局。
+bool comicDetailUsesTwoPane(Size size) {
+  final landscapeTwoPane = size.width > size.height && size.width >= 640;
+  final portraitTabletTwoPane = size.height > size.width && size.width >= 720;
+  return landscapeTwoPane || portraitTabletTwoPane;
+}
 
 /// 分栏布局左侧信息栏宽度：约为窗口 36%，夹在 300~420 之间，
 /// 保证按钮和 chips 不会过窄也不会被拉满整行。

@@ -1,4 +1,6 @@
-/// 列表页的宽屏（横屏 / 桌面窗口）布局约定。
+import 'dart:ui' show Size;
+
+/// 列表页的宽屏（平板 / 横屏 / 桌面窗口）布局约定。
 ///
 /// 内容宽度钳制在 [maxContentWidth] 以内、两侧留白居中；
 /// 可用宽度达到 [wideBreakpoint] 后卡片最大宽度放大到 [wideCardExtent]
@@ -7,16 +9,40 @@ class ScreenLayout {
   const ScreenLayout._();
 
   static const maxContentWidth = 1200.0;
-  static const wideBreakpoint = 720.0;
+
+  /// 达到该宽度后使用双列设置/书签布局与较大的封面卡片。
+  ///
+  /// 侧栏会占用约 72dp，因此阈值按「分支内容区」而不是整个窗口计算：
+  /// iPad 竖屏扣除侧栏后仍能进入宽屏布局。
+  static const wideBreakpoint = 640.0;
+
+  /// 宽度达到该值后，主导航由底部导航切换为侧边 NavigationRail。
+  static const navigationRailBreakpoint = 600.0;
+
+  /// 表单、通知、缓存等阅读型页面的最大内容宽度。
+  static const formMaxContentWidth = 840.0;
+
   static const compactCardExtent = 130.0;
   static const wideCardExtent = 150.0;
+
+  static bool useNavigationRail(Size size) =>
+      size.width >= navigationRailBreakpoint;
 
   static double contentWidth(double screenWidth) =>
       screenWidth.clamp(0.0, maxContentWidth);
 
   /// 内容区两侧水平留白（含 16 的基础内边距）。
-  static double horizontalPadding(double screenWidth) =>
-      (screenWidth - contentWidth(screenWidth)) / 2 + 16;
+  ///
+  /// [maxWidth] 可用于表单等不需要铺到 1200 的页面；窗口足够宽时，
+  /// 内容会居中并限制在该宽度内。
+  static double horizontalPadding(
+    double screenWidth, {
+    double maxWidth = maxContentWidth,
+    double basePadding = 16,
+  }) {
+    final cappedWidth = screenWidth.clamp(0.0, maxWidth);
+    return (screenWidth - cappedWidth) / 2 + basePadding;
+  }
 
   static double cardExtent(double screenWidth) =>
       contentWidth(screenWidth) >= wideBreakpoint

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:kira/l10n/app_localizations.dart';
 import 'package:kira/models/user_manager.dart';
 import 'package:kira/routing/app_router.dart';
@@ -403,6 +404,33 @@ void main() {
     for (final marker in branchMarkers) {
       expect(_branchBoundary(tester, marker), isNotNull, reason: marker);
     }
+  });
+
+  testWidgets('iPad 竖屏使用侧栏，分支内容宽度扣除侧栏与分隔线', (tester) async {
+    tester.view.physicalSize = const Size(768, 1024);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final router = _buildRouter();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_buildApp(router));
+    await tester.pumpAndSettle();
+    await _pumpThroughWarmUp(tester);
+
+    final rail = find.byType(NavigationRail);
+    expect(rail, findsOneWidget);
+    expect(find.byType(GNav), findsNothing);
+
+    final railWidth = tester.getSize(rail).width;
+    final pageContext = tester.element(find.text('page-comic'));
+    final pageSize = MediaQuery.sizeOf(pageContext);
+    expect(pageSize.width, closeTo(768 - railWidth - 1, 0.01));
+    expect(pageSize.height, 1024);
+
+    final pageRect = tester.getRect(find.byType(_MarkerPage).first);
+    expect(pageRect.left, greaterThan(tester.getRect(rail).right));
+    expect(pageRect.right, 768);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('横屏侧边栏居中且提供书签、浏览记录、下载中心快捷入口', (tester) async {

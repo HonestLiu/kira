@@ -283,8 +283,8 @@ extension _ComicDetailUiBuilders on _ComicDetailPageState {
     );
   }
 
-  /// 横屏（宽 > 高且 ≥640）时左右分栏：左侧漫画信息 + 操作按钮，右侧章节列表，
-  /// 避免顶部按钮和内容在宽屏下被整行拉满；竖屏维持原单列滚动布局。
+  /// 宽屏时左右分栏：左侧漫画信息 + 操作按钮，右侧章节列表，避免顶部
+  /// 按钮和内容被整行拉满；iPad 竖屏同样启用，窄屏维持单列滚动。
   Widget _buildBody(ColorScheme cs, TextTheme tt) {
     final comic = _comic!;
     final size = MediaQuery.sizeOf(context);

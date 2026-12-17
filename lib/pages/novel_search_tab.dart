@@ -436,6 +436,11 @@ class _NovelSearchTabState extends ConsumerState<NovelSearchTab>
     final tt = Theme.of(context).textTheme;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final hp = ScreenLayout.horizontalPadding(screenWidth);
+    // 搜索框单独限宽并居中，避免大屏上横跨整个内容区。
+    final searchBarHp = ScreenLayout.horizontalPadding(
+      screenWidth,
+      maxWidth: 800,
+    );
 
     final body = Stack(
       children: [
@@ -443,9 +448,9 @@ class _NovelSearchTabState extends ConsumerState<NovelSearchTab>
           children: [
             Padding(
               padding: EdgeInsets.fromLTRB(
-                hp,
+                searchBarHp,
                 AppSpacing.md,
-                hp,
+                searchBarHp,
                 AppSpacing.sm,
               ),
               child: SearchBar(

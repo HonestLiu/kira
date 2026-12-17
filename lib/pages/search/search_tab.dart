@@ -345,6 +345,11 @@ class _SearchTabState extends State<_SearchTab>
     final tt = Theme.of(context).textTheme;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final hp = ScreenLayout.horizontalPadding(screenWidth);
+    // 搜索框单独限宽并居中，避免大屏上横跨整个内容区。
+    final searchBarHp = ScreenLayout.horizontalPadding(
+      screenWidth,
+      maxWidth: 800,
+    );
     final cardExtent = ScreenLayout.cardExtent(screenWidth);
 
     final body = Stack(
@@ -353,9 +358,9 @@ class _SearchTabState extends State<_SearchTab>
           children: [
             Padding(
               padding: EdgeInsets.fromLTRB(
-                hp,
+                searchBarHp,
                 AppSpacing.md,
-                hp,
+                searchBarHp,
                 AppSpacing.sm,
               ),
               child: SearchBar(

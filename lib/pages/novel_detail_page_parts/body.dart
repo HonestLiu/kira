@@ -1,8 +1,9 @@
 part of '../novel_detail_page.dart';
 
 extension _NovelDetailBodyPart on _NovelDetailPageState {
-  /// 横屏（宽 > 高且 ≥640）时左右分栏：左侧轻小说信息 + 简介 + 操作按钮，
-  /// 右侧分卷目录，与漫画详情页同款断点与栏宽。
+  /// 宽屏左右分栏：左侧轻小说信息 + 简介 + 操作按钮，右侧分卷目录。
+  /// 横屏手机/窗口与 iPad 竖屏使用同一断点规则，见
+  /// `comicDetailUsesTwoPane`；窄屏维持单列滚动。
   Widget _buildBody(NovelBook book) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;

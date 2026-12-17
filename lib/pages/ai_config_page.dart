@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../utils/network_error.dart';
+import '../utils/screen_layout.dart';
 import '../utils/toast.dart';
 
 part 'ai_config/ai_config_bubbles.dart';
@@ -528,6 +529,11 @@ class _AiConfigPageState extends State<AiConfigPage> {
     final cs = Theme.of(context).colorScheme;
     final modelChoices = _modelChoices;
     final activeProvider = _settings.activeProvider;
+    final chatHp = ScreenLayout.horizontalPadding(
+      MediaQuery.sizeOf(context).width,
+      maxWidth: 900,
+      basePadding: 12,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -593,8 +599,8 @@ class _AiConfigPageState extends State<AiConfigPage> {
                 ? _buildEmpty(cs)
                 : ListView.builder(
                     controller: _scrollCtrl,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: chatHp,
                       vertical: 16,
                     ),
                     itemCount: _messages.length,
@@ -604,7 +610,7 @@ class _AiConfigPageState extends State<AiConfigPage> {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+              padding: EdgeInsets.fromLTRB(chatHp, 4, chatHp, 12),
               child: TextField(
                 controller: _inputCtrl,
                 minLines: 1,

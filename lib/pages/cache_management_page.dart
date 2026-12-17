@@ -22,6 +22,7 @@ import '../utils/app_storage.dart';
 import '../utils/font_manager.dart';
 import '../utils/novel_illustration_cache.dart';
 import '../utils/reading_history.dart';
+import '../utils/screen_layout.dart';
 import '../utils/settings_reload.dart';
 import '../utils/toast.dart';
 
@@ -250,6 +251,11 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
     final fontBytes = _fontSection?.sizeBytes ?? 0;
     final novelTextSection = _novelTextSection;
     final totalBytes = localBytes + imageCacheBytes + fontBytes;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final hp = ScreenLayout.horizontalPadding(
+      screenWidth,
+      maxWidth: ScreenLayout.formMaxContentWidth,
+    );
     final maxSectionCardHeight = MediaQuery.sizeOf(context).height * 0.5;
     final maxSectionEntriesHeight = (maxSectionCardHeight - 73)
         .clamp(96.0, maxSectionCardHeight)
@@ -295,7 +301,7 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
           : _error != null
           ? _ErrorView(error: _error!, onRetry: _loadEntries)
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: EdgeInsets.fromLTRB(hp, 8, hp, 24),
               children: [
                 Card(
                   color: cs.surfaceBright,

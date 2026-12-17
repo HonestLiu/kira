@@ -13,6 +13,7 @@ import '../theme/app_spacing.dart';
 import '../utils/app_logger.dart';
 import '../utils/network_error.dart';
 import '../utils/remote_notice_service.dart';
+import '../utils/screen_layout.dart';
 import '../utils/time_format.dart';
 import '../utils/toast.dart';
 import '../widgets/app_sheet.dart';
@@ -273,11 +274,15 @@ class _NoticeCenterPageState extends State<NoticeCenterPage> {
     active.sort(RemoteNotice.compareForTimeline);
     expired.sort(RemoteNotice.compareForTimeline);
 
+    final hp = ScreenLayout.horizontalPadding(
+      MediaQuery.sizeOf(context).width,
+      maxWidth: ScreenLayout.formMaxContentWidth,
+    );
     return RefreshIndicator(
       onRefresh: () => _load(refreshRemote: true),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: EdgeInsets.fromLTRB(hp, 12, hp, 24),
         children: [
           ..._buildNoticeItems(active),
           if (expired.isNotEmpty)

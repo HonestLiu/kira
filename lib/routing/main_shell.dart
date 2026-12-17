@@ -16,6 +16,7 @@ import '../utils/adaptive_motion.dart';
 import '../utils/app_update.dart';
 import '../utils/dialog_width.dart';
 import '../utils/remote_notice_service.dart';
+import '../utils/screen_layout.dart';
 import '../utils/settings_rebuild_guard.dart';
 import '../utils/toast.dart';
 import '../widgets/nav_bar_inset.dart';
@@ -303,9 +304,9 @@ class _MainShellState extends State<MainShell>
     final selectedIndex = _selectedIndex(orderedKeys);
     final labelMode = _user.bottomNavLabelMode;
     final size = MediaQuery.sizeOf(context);
-    // 宽 > 高且 ≥600 的横屏/宽窗口用左侧 NavigationRail，释放纵向空间；
-    // 竖屏维持底部导航（含 capsule 样式与标签模式设置）。
-    final useSideNav = size.width > size.height && size.width >= 600;
+    // 宽度 ≥600 即用左侧 NavigationRail：横屏手机、平板竖持与桌面窗口
+    // 都释放纵向空间；窄屏手机继续使用底部导航（含 capsule 与标签设置）。
+    final useSideNav = ScreenLayout.useNavigationRail(size);
     final floatingNav = !useSideNav && _user.theme.floatingNavEnabled;
 
     final bar = useSideNav
@@ -363,7 +364,21 @@ class _MainShellState extends State<MainShell>
                             context,
                           ).colorScheme.outlineVariant.withValues(alpha: 0.6),
                         ),
-                        Expanded(child: _buildBranchArea(orderedKeys)),
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              // 分支页的宽度应扣除侧栏。只覆盖 size，保留
+                              // padding/viewInsets 等系统安全区信息，让
+                              // ScreenLayout 的限宽与断点按实际内容区计算。
+                              return MediaQuery(
+                                data: MediaQuery.of(context).copyWith(
+                                  size: Size(constraints.maxWidth, size.height),
+                                ),
+                                child: _buildBranchArea(orderedKeys),
+                              );
+                            },
+                          ),
+                        ),
                       ],
                     )
                   : _buildBranchArea(orderedKeys),

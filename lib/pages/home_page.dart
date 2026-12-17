@@ -22,6 +22,7 @@ import '../utils/adaptive_motion.dart';
 import '../utils/app_logger.dart';
 import '../utils/cover_brightness_filter.dart';
 import '../utils/network_error.dart';
+import '../utils/screen_layout.dart';
 import '../utils/settings_rebuild_guard.dart';
 import '../utils/time_format.dart';
 import '../widgets/app_hero.dart';
@@ -50,10 +51,12 @@ const _mangaHomeCardWidth = 112.0;
 const _mangaHomeCardAspectRatio = 0.55;
 const _mangaHomeCardSpacing = 12.0;
 
-/// 卡片最大宽度随可用宽度增大：手机保持 112，宽屏（横屏/桌面窗口）
-/// 提到 150，避免大屏幕上一排挤十几张小卡片。
+/// 卡片最大宽度随可用宽度增大：窄栏/手机保持 112，宽内容区
+/// （平板与桌面窗口）提到 150，避免一排挤十几张小卡片。
 double _mangaHomeCardMaxExtent(double availableWidth) =>
-    availableWidth >= 720 ? 150.0 : _mangaHomeCardWidth;
+    availableWidth >= ScreenLayout.wideBreakpoint
+    ? ScreenLayout.wideCardExtent
+    : _mangaHomeCardWidth;
 
 double _mangaHomeGridCardWidth(
   double crossAxisExtent, {
@@ -619,7 +622,8 @@ class _HomePageState extends ConsumerState<HomePage>
     sections.add(topicSection);
 
     final slivers = <Widget>[];
-    if (MediaQuery.sizeOf(context).width >= 720) {
+    if (ScreenLayout.contentWidth(MediaQuery.sizeOf(context).width) >=
+        ScreenLayout.wideBreakpoint) {
       // 宽屏：左窄栏放 banner + 推荐 + 排行榜，右宽栏放其余板块（2:3）。
       final left = <Widget>[
         if (bannerCarousel != null)

@@ -32,6 +32,19 @@ void main() {
       expect(comicDetailUsesTwoPane(const Size(1920, 1080)), isTrue);
     });
 
+    test('iPad 竖屏宽度 ≥720 时分栏', () {
+      // iPad mini 744、iPad 768、iPad Air 820/834、iPad Pro 1024。
+      expect(comicDetailUsesTwoPane(const Size(744, 1133)), isTrue);
+      expect(comicDetailUsesTwoPane(const Size(768, 1024)), isTrue);
+      expect(comicDetailUsesTwoPane(const Size(834, 1194)), isTrue);
+      expect(comicDetailUsesTwoPane(const Size(1024, 1366)), isTrue);
+    });
+
+    test('iPad 窄分屏竖屏宽度 <720 时仍不分栏', () {
+      expect(comicDetailUsesTwoPane(const Size(639, 1024)), isFalse);
+      expect(comicDetailUsesTwoPane(const Size(700, 1024)), isFalse);
+    });
+
     test('正方形/接近正方形不分栏', () {
       expect(comicDetailUsesTwoPane(const Size(800, 800)), isFalse);
     });
